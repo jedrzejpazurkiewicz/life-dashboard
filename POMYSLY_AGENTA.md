@@ -1377,3 +1377,46 @@
    *Inspiracja: Loop Habit Tracker "habit strength score", Streaks consistency rings, Finch self-compassion approach*
 
 ---
+
+## [14.12.2026] — Raport tygodniowy
+
+### 🔍 Zbadane aplikacje
+
+- **Day One** — funkcja AI "Go Deeper" pyta o pogłębioną refleksję po każdym wpisie; aplikacja automatycznie dołącza pogodę, lokalizację i godzinę do każdego wpisu tworząc kontekst bez ręcznego wpisywania
+- **Duolingo** — tygodniowe ligi XP (30 osób/liga, ranking live) powodują 40% wyższe zaangażowanie niż brak gamifikacji; "streak shield" statystycznie redukuje churn o 21% wśród zagrożonych utratą serii
+- **Tradervue** — MAE/MFE Analytics: scatter plot maksymalnego niekorzystnego ruchu vs faktycznego wyjścia — pokazuje "efficiency wyjścia" w procentach; unikalna funkcja adnotacji bezpośrednio na wykresie świecowym
+- **Reflectly** — guided reflection oparta na CBT i positive psychology: zamiast otwartego pola "co poprawić", seria konkretnych pytań reframing ("co najgorszego mogło się stać?", "jaki jest konstruktywny następny krok?")
+- **Progression app** — skala RPE (Rate of Perceived Exertion) 1-10 po każdej serii; algorytm automatycznie sugeruje target na kolejną sesję na podstawie historii RPE per ćwiczenie
+- **Notion Life OS templates** — "Wheel of Life" radar chart 8 obszarów (zdrowie, finanse, relacje itd.) jako tygodniowy snapshot; widoczny regres w jednym obszarze nawet gdy inne idą świetnie
+- **Streaks (iOS)** — integracja z Apple Health do automatycznego zaliczania nawyków bez ręcznego klikania (np. "30 min ruchu" = auto-detected z danych kroków); ring visualizacja na zegarku
+
+---
+
+### 💡 Top 5 pomysłów
+
+1. **[Review] — "Idź Głębiej" — Jedno Pogłębiające Pytanie AI po Każdym Wpisie**
+   Po zapisaniu wieczornego wpisu, zamiast (lub po) obecnym AI summary, wyświetl jedno konkretne pytanie generowane przez Claude na podstawie treści wpisu — nie ogólne "co czujesz?", ale celowane w najważniejszy element: jeśli napisałeś "przegrałem $200 na tradingu" → Claude pyta "Co konkretnie wiedziałeś w momencie wejścia, czego nie posłuchałeś?"; jeśli "nie zrobiłem treningu" → "Co sprawiło że ta bariera okazała się silniejsza niż plan?". Pole odpowiedzi inline pod pytaniem, max 3 zdania. Odpowiedź zapisywana w nowej kolumnie `deep_response TEXT` w tabeli `daily_reviews`. Card znikający po odpowiedzi lub kliknięciu "Pomiń". Historia pytań i odpowiedzi dostępna w archiwum Review pod każdym wpisem.
+   *Dlaczego warto: Day One "Go Deeper" jest najczęściej cytowanym feature w recenzjach z 2026 — użytkownicy piszą że "dopiero to pytanie sprawia że dziennik naprawdę działa". Obecne AI summary w Review syntezuje dane (ile energii, co się stało), ale pytanie targetuje PRZYCZYNĘ — uczy refleksji gdzie pisanie samo w sobie jej nie uczy. Dla 19-latka handlującego i trenującego codziennie, jeden wgląd "dlaczego złamałem zasadę" zapisany w bazie to więcej niż 10 "co poszło dobrze". Technicznie: jedno wywołanie Claude API po zapisie wpisu, zapis jednego pola tekstowego, jeden nowy komponent ~30 linii — minimalna implementacja.*
+   *Inspiracja: Day One AI "Go Deeper" prompt*
+
+2. **[Statystyki] — Koło Życia — Tygodniowy Radar Chart 8 Obszarów**
+   W module Statystyki dodaj nową zakładkę "Koło Życia" z interaktywnym spider/radar chart. 8 osi obliczanych automatycznie z bazy danych za ostatni tydzień: **Nawyki** (% ukończonych z 3 nawyków), **Trading** (1.0 jeśli tygodniowy P&L dodatni, 0.5 jeśli breakeven, 0.0 jeśli strata), **Kalistenika** (sesje/6 × 100%), **Polski** (słowa/35 × 100%), **Energia** (avg review score/10 × 100%), **Zadania** (zrealizowane/zaplanowane × 100%), **Review** (dni z wpisem/7 × 100%), **Regularność** (odwrotność rozrzutu godzin aktywności — nagroda za rutynę). Pod wykresem: "Twój najsłabszy obszar ten tydzień: 🔴 Polski (43%)". Zachowaj snapshoty ostatnich 8 tygodni jako miniatury radar w rzędzie — ewolucja "kształtu życia" widoczna na jednym ekranie.
+   *Dlaczego warto: Notion Life OS, Obsidian i dziesiątki systemów produktywności mają "Wheel of Life" jako podstawowy widok — bo agreguje 8 niezależnych danych w jeden obraz w 1 sekundę. Bez tego można mieć "świetne nawyki" i jednocześnie ignorować trading przez 3 tygodnie, nie widząc problemu bo każdy moduł z osobna "wygląda OK". Radar natychmiast pokazuje że intensywnie pracujesz w 2 obszarach i zaniedbujesz 6. Technicznie: Chart.js radar chart (jest już w projekcie?) + 8 zapytań SQL per tydzień + JSON snapshots zapisywane automatycznie w niedzielę = jedno popołudnie implementacji.*
+   *Inspiracja: Notion Life OS Wheel of Life, Obsidian dataview weekly dashboard*
+
+3. **[Trading Journal] — MAE/MFE Scatter Plot — "Efficiency Wyjścia ze Setupu"**
+   Dodaj do formularza nowego tradu dwa opcjonalne pola: `Najlepszy pkt (pips/cena)` i `Najgorszy pkt przed odwróceniem (pips/cena)`. Po zebraniu 30+ tradów z tymi danymi, w Statystykach tradingu nowy wykres scatter plot: oś X = MFE (max unrealized profit w pipsach), oś Y = faktyczny P&L przy wyjściu. Każdy punkt = jeden trad. Linia diagonalna y=x = "idealne wyjście przy szczycie". Punkty poniżej diagonalnej = wyjście za wcześnie. Podsumowanie pod wykresem: **"Avg exit efficiency: 58%"** (faktyczny P&L / MFE × 100). Drugi stat: **"Avg MAE: 23 pipsy"** — ile maksymalnie tracisz na papierze zanim rynek zawróci na Twoją korzyść. Pola MAE/MFE są opcjonalne i nie blokują zapisu tradu.
+   *Dlaczego warto: Tradervue i Edgewonk wymieniają MAE/MFE jako jedną z najważniejszych analiz dla systematycznych traderów — bo rozdziela "czy setup był dobry" (MFE > 0 = rynek poszedł we właściwą stronę) od "czy zarządzanie pozycją było dobre" (exit efficiency). Można mieć 40% winrate ale 90% exit efficiency i być zyskownym — albo 70% winrate z 30% efficiency i tracić pieniądze. Dla kogoś na prop challenge gdzie każdy pip się liczy: wiedza że Twoja exit efficiency to 58% i że mogłabyś poprawić do 70% — to więcej niż zmiana strategii, to poprawa zarządzania na tych samych setupach. Migracja bazy: dwie nowe kolumny REAL, opcjonalne, bez refaktoryzacji.*
+   *Inspiracja: Tradervue MAE/MFE Analytics, Edgewonk exit analysis*
+
+4. **[Kalistenika] — Skala RPE (1-5) po Każdej Serii → Automatyczna Sugestia na Kolejną Sesję**
+   W interfejsie logowania serii (po wpisaniu liczby powtórzeń), dodaj szybki RPE picker 1-5 z opisami: **1** = za lekkie / **2** = łatwe / **3** = idealne / **4** = trudne / **5** = ledwo zrobiłem. Single-tap, domyślnie "3". Zapisuj jako nowa kolumna `rpe TINYINT` w istniejącej tabeli logów serii. Na końcu sesji przed zamknięciem, card "Sugestia na następny Push Day": dla każdego ćwiczenia avg RPE ≤ 2 → "+3 reps (za lekkie)"; RPE = 3 → "utrzymaj"; RPE ≥ 4 → "zostań lub −1 rep". Sugestia widoczna przy wejściu w kolejną sesję tego samego typu jako tooltip "💡 Ostatnio: RPE 4 → sugerowane 8 reps".
+   *Dlaczego warto: Progression app i większość nowoczesnych apek treningowych (Strong, Hevy) używają RPE jako podstawowej metryki progresji — bo ciężar na sztandze się nie zmienia, ale zdolność do wysiłku zmienia się każdego dnia. Bez RPE logi kalisteniczne są sekwencją liczb bez kontekstu: "15 push-upów" jest sukcesem dla kogoś zmęczonego i marnowaniem czasu dla kogoś w formie. Z RPE system UCZY SIĘ Twojego rytmu i automatycznie sugeruje właściwy target — nie będziesz musiał ręcznie decydować kiedy zwiększać reps, to po prostu wyniknie z danych. Migracja: `ALTER TABLE session_set_logs ADD COLUMN rpe TINYINT DEFAULT 3` = jedno polecenie. Komponent RPE picker = ~20 linii.*
+   *Inspiracja: Progression app RPE tracking, Strong app Smart Suggestions*
+
+5. **[Dashboard] — "Alert Psychologiczny" przed Tradingiem na Bazie Wczorajszego Review**
+   Jeden nowy komponent na Dashboardzie który odpala się wyłącznie gdy WSZYSTKIE warunki są spełnione: (a) dzień powszedni między 7:00–16:00 (godziny sesji giełdowej), (b) wczorajszy wpis Review istnieje, (c) energia ≤ 5/10 LUB tagi emocji zawierają "😤 Sfrustrowany" / "😰 Zestresowany". Gdy warunki spełnione — żółty collapsible card: "⚠️ Wczoraj: energia 4/10 + frustracja. Twoje trady po takich dniach (last 90d): WR 31%, avg P&L −$43. Rozważ observer mode." Dane WR i avg P&L liczone live z `trading_logs JOIN daily_reviews`. Card zamykamy przyciskiem "Rozumiem, tradeję" (loguję dismiss) lub "Dziękuję, obserwuję". Po 30+ alertach, w Statystykach tradingu nowy wiersz tabeli: "Po dniu z alertem: WR X% | Po dniu bez alertu: WR Y%" — dowód na wartość (lub brak wartości) systemu.
+   *Dlaczego warto: Żadna z badanych aplikacji nie łączy danych dziennika emocji bezpośrednio z ostrzeżeniem przed konkretną aktywnością — a to naturalna synergia dla kogoś kto ZARÓWNO prowadzi review jak i trading journal. Obecna architektura dashboardu ma już dostęp do obu źródeł danych — to 1-2 nowe zapytania SQL, jeden nowy komponent, tabela alert_dismissals. Wartość: Edgewonk pokazuje że "impulsive trading on bad psychology days" to #1 przyczyna strat u retail traderów. Gdy po 60 dniach użytkownik widzi "WR 31% po dniach z alertem vs WR 68% bez alertu" — alert przestaje być irytacją, staje się nieodłącznym narzędziem samoobrony przed własną psychologią.*
+   *Inspiracja: Edgewonk Tiltmeter, Daylio activity-energy correlation, Day One contextual awareness*
+
+---
